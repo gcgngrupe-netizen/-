@@ -31,22 +31,22 @@ interface GeneratedQuestionState {
 const STARTER_PROMPTS: Record<TutorSubject, { en: string[]; ka: string[] }> = {
   general: {
     en: [
-      'Compare how history and literature reflect Georgia’s Golden Age.',
-      'How do I tell whether a quadratic equation has 0, 1, or 2 real roots?',
+      'How did Sasanian Iranian pressure shape Queen Shushanik’s martyrdom?',
+      'Explain Georgian Series II Ergative case alignment with an example.',
     ],
     ka: [
-      'როგორ აისახა საქართველოს ოქროს ხანა ისტორიასა და „ვეფხისტყაოსანში“?',
-      'როგორ გავიგო დისკრიმინანტით, რამდენი ფესვი აქვს კვადრატულ განტოლებას?',
+      'როგორ უკავშირდება სასანიანთა ირანის პოლიტიკა „შუშანიკის წამებას“?',
+      'ამიხსენი ქართულში II და III სერიის ზმნებთან სუბიექტის ბრუნვათა ცვლა.',
     ],
   },
   history: {
     en: [
-      'Why was the Battle of Didgori (1121) decisive for David IV’s reforms?',
-      'Explain the civic role of the Tergdaleulni in 19th-century Georgia.',
+      'Summarize Rome’s transition from Republic to Principate and Pompey’s 65 BCE campaign in Iberia.',
+      'Compare the governance of Achaemenid Cyrus/Darius with Sasanian Khosrow I Anushirvan.',
     ],
     ka: [
-      'რატომ იყო დიდგორის ბრძოლა გადამწყვეტი დავით აღმაშენებლის რეფორმებისთვის?',
-      'ახსენი თერგდალეულების როლი XIX საუკუნის ქართულ საზოგადოებაში.',
+      'შეაჯამე რომის გადასვლა რესპუბლიკიდან იმპერიაზე და პომპეუსის ძვ. წ. 65 წლის ლაშქრობა იბერიაში.',
+      'შეადარე აქემენიანთა სატრაპიები და სასანიანთა ირანის ურთიერთობა ქართლთან.',
     ],
   },
   math: {
@@ -61,12 +61,12 @@ const STARTER_PROMPTS: Record<TutorSubject, { en: string[]; ka: string[] }> = {
   },
   literature: {
     en: [
-      'Explain the difference between High and Low Shairi in Rustaveli’s poem.',
-      'What conflict drives Aluda Ketelauri’s choice in Vazha-Pshavela’s epic?',
+      'Compare the spiritual themes of Shushanik, Abo of Tbilisi, and Grigol Khandzteli.',
+      'Give me the rules for noun syncope (კუმშვა), truncation (კვეცა), and ჰ-/ს- prefixes.',
     ],
     ka: [
-      'განმიმარტე მაღალი და დაბალი შაირის განსხვავება „ვეფხისტყაოსანში“.',
-      'რა შინაგანი კონფლიქტი დგას „ალუდა ქეთელაურის“ ცენტრში?',
+      'შეადარე „შუშანიკის წამების“, „აბო თბილელისა“ და „გრიგოლ ხანძთელის“ მთავარი იდეები.',
+      'ჩამომიყალიბე კუმშვა-კვეცისა და ჰ-/ს- პირის ნიშნების მთავარი წესები NAEC-ისთვის.',
     ],
   },
 };

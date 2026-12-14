@@ -12,7 +12,7 @@ import {
   Play,
   RotateCcw,
 } from 'lucide-react';
-import { QUIZ_QUESTIONS } from '../data/curriculum';
+import { QUIZ_QUESTIONS, STUDY_TOPICS } from '../data/curriculum';
 import { NAEC_EXAMS, NAEC_QUESTIONS } from '../data/naecTests';
 import { UI_COPY } from '../data/translations';
 import type { Language, SubjectId } from '../types/talga';
@@ -87,13 +87,18 @@ export function QuizArena({
     }
     if (scope === 'all') {
       return [
-        ...QUIZ_QUESTIONS.filter((q) => q.subjectId === 'history').slice(0, 3),
-        ...QUIZ_QUESTIONS.filter((q) => q.subjectId === 'math').slice(0, 3),
-        ...QUIZ_QUESTIONS.filter((q) => q.subjectId === 'literature').slice(0, 3),
+        ...QUIZ_QUESTIONS.filter((q) => q.subjectId === 'history').slice(0, 4),
+        ...QUIZ_QUESTIONS.filter((q) => q.subjectId === 'math').slice(0, 4),
+        ...QUIZ_QUESTIONS.filter((q) => q.subjectId === 'literature').slice(0, 4),
       ];
     }
     return QUIZ_QUESTIONS.filter((q) => q.subjectId === scope);
   }, [scope, topicFilter]);
+
+  const subjectTopicsForFilter = useMemo(() => {
+    if (mode !== 'practice' || scope === 'all') return [];
+    return STUDY_TOPICS.filter((topic) => topic.subjectId === scope);
+  }, [mode, scope]);
 
   const naecQuestions = useMemo(
     () => NAEC_QUESTIONS.filter((q) => q.subjectId === naecSubject),
@@ -252,7 +257,7 @@ export function QuizArena({
             const active =
               mode === 'naec'
                 ? naecSubject === btn.id
-                : !topicFilter && scope === btn.id;
+                : scope === btn.id;
             return (
               <button
                 key={btn.id}
@@ -270,6 +275,45 @@ export function QuizArena({
           })}
         </div>
       </div>
+
+      {/* Topic-Level Filter Bar in Practice Mode */}
+      {mode === 'practice' && subjectTopicsForFilter.length > 0 && (
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 space-y-2.5">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
+            {t.quizTopicFilterLabel}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => resetSession('practice', scope, null)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap ${
+                topicFilter === null
+                  ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)] font-semibold'
+                  : 'bg-[var(--bg-input)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+              }`}
+            >
+              {t.quizAllInSubject}
+            </button>
+            {subjectTopicsForFilter.map((topic) => {
+              const active = topicFilter === topic.id;
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => resetSession('practice', scope, topic.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors text-left ${
+                    active
+                      ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent-text)] font-semibold'
+                      : 'bg-[var(--bg-input)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                  }`}
+                >
+                  {topic.title[language]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* NAEC Exam Specification Banner */}
       {mode === 'naec' && (

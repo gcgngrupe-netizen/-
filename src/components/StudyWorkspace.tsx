@@ -11,6 +11,8 @@ import {
 import { STUDY_TOPICS, SUBJECTS } from '../data/curriculum';
 import { UI_COPY } from '../data/translations';
 import type { Language, SubjectId } from '../types/talga';
+import { GrammarExplorer } from './GrammarExplorer';
+import { HagiographyReader } from './HagiographyReader';
 import { MathVisualizer } from './MathVisualizer';
 
 interface StudyWorkspaceProps {
@@ -131,7 +133,11 @@ export function StudyWorkspace({
       </div>
 
       {/* Topic Selector Tabs */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 gap-4 ${
+          subjectTopics.length > 6 ? 'lg:grid-cols-4' : 'md:grid-cols-3'
+        }`}
+      >
         {subjectTopics.map((topic, index) => {
           const active = topic.id === activeTopic.id;
           const done = completedTopicIds.includes(topic.id);
@@ -148,7 +154,7 @@ export function StudyWorkspace({
             >
               <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)] mb-2">
                 <span className="font-mono tabular-nums">
-                  0{index + 1} · {topic.eraOrDomain[language]}
+                  {String(index + 1).padStart(2, '0')} · {topic.eraOrDomain[language]}
                 </span>
                 {done && (
                   <span className="inline-flex items-center gap-1 text-emerald-500 font-medium">
@@ -423,6 +429,22 @@ export function StudyWorkspace({
             </div>
           </div>
         </div>
+      )}
+
+      {activeTopic.hagiographyChapters && activeTopic.hagiographyChapters.length > 0 && (
+        <HagiographyReader
+          chapters={activeTopic.hagiographyChapters}
+          language={language}
+          topicId={activeTopic.id}
+        />
+      )}
+
+      {activeTopic.grammarSections && activeTopic.grammarSections.length > 0 && (
+        <GrammarExplorer
+          sections={activeTopic.grammarSections}
+          language={language}
+          topicId={activeTopic.id}
+        />
       )}
     </section>
   );

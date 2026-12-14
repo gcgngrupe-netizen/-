@@ -1,4 +1,7 @@
 import type { QuizQuestion, StudyTopic, SubjectInfo } from '../types/talga';
+import { EXPANSION_QUIZ_QUESTIONS } from './expansionQuizzes';
+import { HAGIOGRAPHY_AND_GRAMMAR_TOPICS } from './hagiographyAndGrammar';
+import { HISTORY_EXPANSION_TOPICS } from './historyExpansion';
 
 export const HERO_IMAGE_URL = '/src/assets/images/hero_talga_wave_1797232741059.jpg';
 
@@ -14,13 +17,13 @@ export const SUBJECTS: SubjectInfo[] = [
       ka: 'ინტერაქტიული ქრონოლოგია · NAEC წყაროები',
     },
     description: {
-      en: 'Trace the arc from Bronze Age Colchis and King Pharnavaz to the Golden Age of David IV and Queen Tamar, through Georgia’s modern democratic republic and world crossroads.',
-      ka: 'მიჰყევი ისტორიულ გზას ძველი კოლხეთიდან და ფარნავაზ მეფიდან დავით აღმაშენებლისა და თამარ მეფის ოქროს ხანამდე და პირველ დემოკრატიულ რესპუბლიკამდე.',
+      en: 'Trace Ancient Civilizations, Achaemenid & Sasanian Iran, Alexander the Great, and the complete History of Rome alongside Colchis, Iberia, the Georgian Golden Age, and modern statehood.',
+      ka: 'შეისწავლე ძველი ცივილიზაციები, აქემენიანთა და სასანიანთა ირანი, ალექსანდრე მაკედონელი და რომის სრული ისტორია კოლხეთთან, ოქროს ხანასა და რესპუბლიკასთან ერთად.',
     },
     imageUrl: '/src/assets/images/subject_history_caucasus_1797232741762.jpg',
     topicCountLabel: {
-      en: '3 Deep Guides · 12 Milestones · NAEC Set',
-      ka: '3 ვრცელი გზამკვლევი · 12 თარიღი · NAEC ტესტი',
+      en: '7 Deep Guides · 41 Milestones · NAEC Set',
+      ka: '7 ვრცელი გზამკვლევი · 41 თარიღი · NAEC ტესტი',
     },
   },
   {
@@ -46,21 +49,21 @@ export const SUBJECTS: SubjectInfo[] = [
   {
     id: 'literature',
     title: {
-      en: 'Georgian Literature',
-      ka: 'ქართული ლიტერატურა',
+      en: 'Georgian Language & Literature',
+      ka: 'ქართული ენა და ლიტერატურა',
     },
     tagline: {
-      en: 'Annotated Passages · NAEC Editing & Analysis',
-      ka: 'ანოტირებული ტექსტები · NAEC რედაქტირება',
+      en: 'Full Hagiography · Grammar Lab · NAEC Prep',
+      ka: 'სრული ჰაგიოგრაფია · გრამატიკა · NAEC რედაქტირება',
     },
     description: {
-      en: 'Study Shota Rustaveli’s 16-syllable Shairi verse, Ilia Chavchavadze’s civic realism, Vazha-Pshavela’s mountain ethics, Galaktion’s symbolism, and NAEC grammar/editing rules.',
-      ka: 'შეისწავლე შოთა რუსთაველის შაირი, ილია ჭავჭავაძის რეალიზმი, ვაჟა-ფშაველას ეთიკა, გალაკტიონის სიმბოლიზმი და NAEC-ის რედაქტირების წესები.',
+      en: 'Read complete chapter-by-chapter Hagiography (Shushanik, Abo, Grigol Khandzteli) with glossaries, master Phonetics, Morphology, Syntax & Orthography, plus Rustaveli, Ilia, Vazha, and Galaktion.',
+      ka: 'წაიკითხე სრული ჰაგიოგრაფიული ტექსტები ლექსიკონით (შუშანიკი, აბო, გრიგოლ ხანძთელი), შეისწავლე ფონეტიკა, მორფოლოგია, სინტაქსი, მართლწერა და კლასიკური ლიტერატურა.',
     },
     imageUrl: '/src/assets/images/subject_georgian_literature_1797232744237.jpg',
     topicCountLabel: {
-      en: '3 Companions · 6 Excerpts · NAEC Set',
-      ka: '3 გზამკვლევი · 6 ნაწყვეტი · NAEC ტესტი',
+      en: '8 Guides · 26 Chapters · Grammar & NAEC',
+      ka: '8 მოდული · 26 თავი · გრამატიკა და NAEC',
     },
   },
 ];
@@ -1081,6 +1084,8 @@ export const STUDY_TOPICS: StudyTopic[] = [
       },
     ],
   },
+  ...HISTORY_EXPANSION_TOPICS,
+  ...HAGIOGRAPHY_AND_GRAMMAR_TOPICS,
 ];
 
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
@@ -1449,4 +1454,5 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       ka: 'გალაკტიონმა ქართულ სიმბოლიზმს მიანიჭა განსაკუთრებული მუსიკალური რიტმი, რეფრენი და ბგერწერა.',
     },
   },
+  ...EXPANSION_QUIZ_QUESTIONS,
 ];

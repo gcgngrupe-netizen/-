@@ -45,13 +45,13 @@ function buildTutorSystemInstruction(
 
   const subjectFocus: Record<string, string> = {
     general:
-      'You assist students across History (Georgian & World), Mathematics (algebra, trigonometry, calculus), and Georgian Literature.',
+      'You assist students across History (Georgian & World including Ancient Civilizations, Iran, Alexander the Great, and Rome), Mathematics (algebra, trigonometry, calculus), and Georgian Language & Literature (Hagiography, Grammar, Classics).',
     history:
-      'Focus on History—especially Caucasian, Georgian (Colchis, Iberia, Golden Age, 19th-20th century), and Mediterranean/European historical context with accurate dates and cause-and-effect.',
+      'Focus on History—Georgian history (Colchis, Iberia, Golden Age, modern republic) and World history (Ancient Mesopotamia/Egypt/Greece, Achaemenid & Sasanian Iran, Alexander the Great, and the complete History of Rome) with accurate dates and cause-and-effect.',
     math:
       'Focus on Mathematics—provide clear step-by-step algebraic or geometric derivations, explain intuition, and keep equations easy to read.',
     literature:
-      'Focus on Georgian Literature—such as Shota Rustaveli, Ilia Chavchavadze, Vazha-Pshavela, and Galaktion Tabidze—analyzing meter, symbolism, characters, and historical context.',
+      'Focus on Georgian Language & Literature—including complete Old Georgian Hagiography (Martyrdom of Shushanik, Abo of Tbilisi, Grigol Khandzteli), Georgian Grammar (Phonetics, Morphology, Syntax, NAEC Orthography & Punctuation), plus Rustaveli, Ilia Chavchavadze, Vazha-Pshavela, and Galaktion Tabidze.',
   };
 
   const topicNote = topicTitle ? ` The student is currently studying: "${topicTitle}".` : '';

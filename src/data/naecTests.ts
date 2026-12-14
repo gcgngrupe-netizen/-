@@ -1,4 +1,5 @@
 import type { NaecExamMeta, NaecQuestion, SubjectId } from '../types/talga';
+import { EXPANSION_NAEC_QUESTIONS } from './expansionQuizzes';
 
 export const NAEC_EXAMS: Record<SubjectId, NaecExamMeta> = {
   history: {
@@ -14,10 +15,10 @@ export const NAEC_EXAMS: Record<SubjectId, NaecExamMeta> = {
     },
     passingThresholdPct: 25,
     passingThresholdPoints: '> 15 / 60',
-    practiceMinutes: 20,
+    practiceMinutes: 30,
     structureSummary: {
-      en: 'Combines closed multiple-choice items, chronological ordering, primary chronicle source analysis, and historical cause-and-effect reasoning across Georgian and World history.',
-      ka: 'აერთიანებს დახურულ ტესტურ დავალებებს, ქრონოლოგიურ თანმიმდევრობას, ისტორიული წყაროს ანალიზსა და მიზეზ-შედეგობრივ მსჯელობას საქართველოსა და მსოფლიო ისტორიაში.',
+      en: 'Combines closed multiple-choice items, chronological ordering, primary chronicle source analysis, and historical cause-and-effect reasoning across Georgian and World history (Rome, Iran, Alexander & Ancient Civilizations).',
+      ka: 'აერთიანებს დახურულ ტესტურ დავალებებს, ქრონოლოგიას, წყაროს ანალიზსა და მიზეზ-შედეგობრივ მსჯელობას საქართველოსა და მსოფლიო ისტორიაში (რომი, ირანი, ალექსანდრე, ძველი ცივილიზაციები).',
     },
   },
   math: {
@@ -52,10 +53,10 @@ export const NAEC_EXAMS: Record<SubjectId, NaecExamMeta> = {
     },
     passingThresholdPct: 25,
     passingThresholdPoints: '> 15 / 60',
-    practiceMinutes: 20,
+    practiceMinutes: 30,
     structureSummary: {
-      en: 'Features NAEC Text Editing (orthography, syntax, style), close literary reading comprehension, and analytical argumentation across canonical Georgian texts.',
-      ka: 'მოიცავს NAEC-ის ტექსტის რედაქტირებას (ორთოგრაფია, სინტაქსი, სტილი), მხატვრული ტექსტის გააზრებასა და ლიტერატურულ არგუმენტაციას.',
+      en: 'Features NAEC Text Editing (phonetics, morphology, syntax, punctuation), Old Georgian Hagiography (Shushanik, Abo, Grigol Khandzteli), and classical literary comprehension.',
+      ka: 'მოიცავს NAEC-ის ტექსტის რედაქტირებას (ფონეტიკა, მორფოლოგია, სინტაქსი, პუნქტუაცია), ძველ ქართულ ჰაგიოგრაფიასა და კლასიკური ტექსტების გააზრებას.',
     },
   },
 };
@@ -726,4 +727,5 @@ export const NAEC_QUESTIONS: NaecQuestion[] = [
       ka: 'სამმაგი გამეორება და „ქ-რ“ ბგერწერა ქმნის სიმბოლისტურ აკუსტიკას და ქარის მოძრაობის შეგრძნებას.',
     },
   },
+  ...EXPANSION_NAEC_QUESTIONS,
 ];

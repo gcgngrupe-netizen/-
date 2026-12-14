@@ -45,6 +45,48 @@ export interface DeepNoteItem {
   highlight?: string;
 }
 
+export interface GlossaryTerm {
+  term: string;
+  meaning: LocalizedText;
+}
+
+export interface HagiographyChapter {
+  id: string;
+  chapterLabel: LocalizedText;
+  title: LocalizedText;
+  oldGeorgianText: string;
+  parallelModernKa: string;
+  englishTranslation: string;
+  contextNote: LocalizedText;
+  glossaryTerms: GlossaryTerm[];
+}
+
+export type GrammarBranch = 'phonetics' | 'morphology' | 'syntax' | 'orthography';
+
+export interface GrammarRule {
+  id: string;
+  title: LocalizedText;
+  formulaOrPattern: string;
+  explanation: LocalizedText;
+  correctExample: string;
+  incorrectExample: string;
+  naecTip: LocalizedText;
+}
+
+export interface GrammarSection {
+  id: string;
+  branch: GrammarBranch;
+  title: LocalizedText;
+  summary: LocalizedText;
+  rules: GrammarRule[];
+  quickCheck: {
+    prompt: LocalizedText;
+    options: LocalizedText[];
+    correctIndex: number;
+    explanation: LocalizedText;
+  };
+}
+
 export type MathVisualizerKind = 'quadratic' | 'wave' | 'derivative';
 
 export interface StudyTopic {
@@ -65,6 +107,8 @@ export interface StudyTopic {
     workedSteps: WorkedStep[];
   };
   passages?: LiteraryPassage[];
+  hagiographyChapters?: HagiographyChapter[];
+  grammarSections?: GrammarSection[];
 }
 
 export interface SubjectInfo {
