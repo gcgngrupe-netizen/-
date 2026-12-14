@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #0b1120;
+  --bg-toolbar: #0e1629;
+  --bg-surface: #131c31;
+  --bg-elevated: #18233b;
+  --bg-input: #0b1120;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.3);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #0ea5e9;
+  --accent-hover: #38bdf8;
+  --accent-soft: rgba(14, 165, 233, 0.14);
+  --accent-text: #38bdf8;
+  --accent-contrast: #082f49;
+  --font-scale: 1;
+}
+
+:root[data-theme='obsidian'] {
+  --bg-canvas: #090b10;
+  --bg-toolbar: #0e1118;
+  --bg-surface: #141821;
+  --bg-elevated: #1b202c;
+  --bg-input: #090b10;
+  --border-subtle: rgba(161, 161, 170, 0.16);
+  --border-strong: rgba(161, 161, 170, 0.32);
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+}
+
+:root[data-theme='academic-light'] {
+  --bg-canvas: #f8fafc;
+  --bg-toolbar: #f1f5f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-input: #f8fafc;
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+}
+
+:root[data-accent='azure'] {
+  --accent: #0ea5e9;
+  --accent-hover: #38bdf8;
+  --accent-soft: rgba(14, 165, 233, 0.14);
+  --accent-text: #38bdf8;
+  --accent-contrast: #082f49;
+}
+
+:root[data-theme='academic-light'][data-accent='azure'] {
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-soft: rgba(2, 132, 199, 0.1);
+  --accent-text: #0369a1;
+  --accent-contrast: #ffffff;
+}
+
+:root[data-accent='emerald'] {
+  --accent: #10b981;
+  --accent-hover: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-text: #34d399;
+  --accent-contrast: #022c22;
+}
+
+:root[data-theme='academic-light'][data-accent='emerald'] {
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.1);
+  --accent-text: #047857;
+  --accent-contrast: #ffffff;
+}
+
+:root[data-accent='amber'] {
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-text: #fbbf24;
+  --accent-contrast: #451a03;
+}
+
+:root[data-theme='academic-light'][data-accent='amber'] {
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-soft: rgba(217, 119, 6, 0.1);
+  --accent-text: #b45309;
+  --accent-contrast: #ffffff;
+}
+
+:root[data-accent='indigo'] {
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-text: #a5b4fc;
+  --accent-contrast: #ffffff;
+}
+
+:root[data-theme='academic-light'][data-accent='indigo'] {
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.1);
+  --accent-text: #4338ca;
+  --accent-contrast: #ffffff;
+}
+
+:root[data-contrast='crisp'] {
+  --border-subtle: rgba(148, 163, 184, 0.34);
+  --border-strong: rgba(148, 163, 184, 0.55);
+}
+
+:root[data-theme='academic-light'][data-contrast='crisp'] {
+  --border-subtle: rgba(15, 23, 42, 0.24);
+  --border-strong: rgba(15, 23, 42, 0.42);
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Georgian', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-size: calc(16px * var(--font-scale));
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Bricolage Grotesque', 'Noto Sans Georgian', system-ui, -apple-system, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'IBM Plex Mono', 'Noto Sans Georgian', ui-monospace, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

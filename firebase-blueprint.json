@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile storing language preference and completed curriculum topic IDs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the student workspace.",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email (owner-private PII).",
+          "maxLength": 200
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "ka"],
+          "description": "Active interface language preference.",
+          "maxLength": 8
+        },
+        "completedTopicIds": {
+          "type": "array",
+          "description": "Bounded list of completed topic slugs (max 40)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "preferredLanguage", "completedTopicIds", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Individual quiz completion record owned by a student.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner student UID.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "subjectId": {
+          "type": "string",
+          "enum": ["history", "math", "literature"],
+          "description": "Subject identifier.",
+          "maxLength": 32
+        },
+        "topicId": {
+          "type": "string",
+          "description": "Curriculum topic or mixed-quiz identifier.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 64
+        },
+        "score": {
+          "type": "integer",
+          "description": "Number of correct answers."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the quiz."
+        },
+        "accuracyPct": {
+          "type": "integer",
+          "description": "Rounded percentage accuracy from 0 to 100."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "ka"],
+          "description": "Language used when completing the quiz.",
+          "maxLength": 8
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp of quiz completion."
+        }
+      },
+      "required": ["uid", "subjectId", "topicId", "score", "totalQuestions", "accuracyPct", "language", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-private student profile and completed topic markers."
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Owner-private chronological quiz attempt history."
+    }
+  }
+}

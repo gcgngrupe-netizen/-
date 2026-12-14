@@ -1,0 +1,127 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang.size() <= 8 && (lang == 'en' || lang == 'ka');
+    }
+
+    function isValidCompletedTopics(topics) {
+      return topics is list
+        && topics.size() <= 40
+        && (topics.size() == 0 || (topics[0] is string && topics[0].size() > 0 && topics[0].size() <= 64));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'preferredLanguage', 'completedTopicIds', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'preferredLanguage', 'completedTopicIds', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 200
+        && isValidLanguage(data.preferredLanguage)
+        && isValidCompletedTopics(data.completedTopicIds)
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidQuizAttempt(data, userId) {
+      return data.keys().hasAll(['uid', 'subjectId', 'topicId', 'score', 'totalQuestions', 'accuracyPct', 'language', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'subjectId', 'topicId', 'score', 'totalQuestions', 'accuracyPct', 'language', 'createdAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.subjectId is string
+        && data.subjectId.size() <= 32
+        && (data.subjectId == 'history' || data.subjectId == 'math' || data.subjectId == 'literature')
+        && data.topicId is string
+        && data.topicId.size() >= 1
+        && data.topicId.size() <= 64
+        && data.topicId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 100
+        && data.totalQuestions is int
+        && data.totalQuestions >= 1
+        && data.totalQuestions <= 100
+        && data.score <= data.totalQuestions
+        && data.accuracyPct is int
+        && data.accuracyPct >= 0
+        && data.accuracyPct <= 100
+        && isValidLanguage(data.language)
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId);
+      allow update: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['preferredLanguage', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['completedTopicIds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'completedTopicIds', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      match /quizAttempts/{attemptId} {
+        allow get: if isValidId(userId)
+          && isValidId(attemptId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isSignedIn()
+          && isOwner(userId)
+          && resource.data.uid == request.auth.uid;
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(attemptId)
+          && isOwner(userId)
+          && isValidQuizAttempt(incoming(), userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update, delete: if false;
+      }
+    }
+  }
+}

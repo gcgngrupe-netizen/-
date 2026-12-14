@@ -1,0 +1,6 @@
+{
+  "name": "Talga",
+  "description": "Bilingual (English & Georgian) learning platform for History, Math, and Georgian Literature with interactive study guides, quizzes, and a Gemini AI Study Tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
