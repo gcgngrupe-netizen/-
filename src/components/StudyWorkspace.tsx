@@ -348,6 +348,7 @@ export function StudyWorkspace({
 
       {activeTopic.mathModel && (
         <MathVisualizer
+          key={activeTopic.id}
           kind={activeTopic.mathModel.kind}
           formulaLabel={activeTopic.mathModel.formulaLabel}
           workedSteps={activeTopic.mathModel.workedSteps}

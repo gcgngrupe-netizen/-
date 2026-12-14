@@ -65,12 +65,100 @@ function buildTutorSystemInstruction(
   ].join(' ');
 }
 
+function isTransientCapacityError(err: unknown): boolean {
+  const raw = err instanceof Error ? err.message : String(err);
+  return (
+    raw.includes('503') ||
+    raw.includes('UNAVAILABLE') ||
+    raw.includes('high demand') ||
+    raw.includes('overloaded') ||
+    raw.includes('429') ||
+    raw.includes('RESOURCE_EXHAUSTED') ||
+    raw.includes('TIMEOUT')
+  );
+}
+
+async function callWithTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('MODEL_REQUEST_TIMEOUT')), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function generateWithResilience(
+  ai: GoogleGenAI,
+  params: {
+    contents: string;
+    config: Parameters<GoogleGenAI['models']['generateContent']>[0]['config'];
+  }
+) {
+  const attempts: { model: string; timeoutMs: number; delayMs: number }[] = [
+    { model: 'gemini-4-hydrogen', timeoutMs: 12000, delayMs: 0 },
+    { model: 'gemini-3.5-flash-lite', timeoutMs: 12000, delayMs: 400 },
+    { model: 'gemini-3.5-flash-lite', timeoutMs: 12000, delayMs: 900 },
+  ];
+
+  let lastErr: unknown;
+  for (const attempt of attempts) {
+    if (attempt.delayMs > 0) {
+      await new Promise((resolve) => setTimeout(resolve, attempt.delayMs));
+    }
+    try {
+      const response = await callWithTimeout(
+        ai.models.generateContent({
+          model: attempt.model,
+          contents: params.contents,
+          config: params.config,
+        }),
+        attempt.timeoutMs
+      );
+      return { response, modelUsed: attempt.model };
+    } catch (err) {
+      lastErr = err;
+      if (!isTransientCapacityError(err)) {
+        throw err;
+      }
+    }
+  }
+  throw lastErr;
+}
+
 function extractErrorDetails(err: unknown): { status: number; message: string } {
   const raw = err instanceof Error ? err.message : String(err);
+  let parsedMessage = raw;
+  if (raw.trim().startsWith('{')) {
+    try {
+      const json = JSON.parse(raw) as { error?: { message?: string } };
+      if (json?.error?.message) {
+        parsedMessage = json.error.message;
+      }
+    } catch {
+      // keep raw message
+    }
+  }
+
   if (raw.includes('GEMINI_API_KEY is not configured')) {
     return {
       status: 503,
       message: 'Gemini API key is missing on the server. Please configure GEMINI_API_KEY in Settings > Secrets.',
+    };
+  }
+  if (
+    raw.includes('503') ||
+    raw.includes('UNAVAILABLE') ||
+    raw.includes('high demand') ||
+    raw.includes('TIMEOUT')
+  ) {
+    return {
+      status: 503,
+      message: 'The AI Tutor models are temporarily experiencing high demand. Please try again in a few seconds.',
     };
   }
   if (raw.includes('API_KEY_INVALID') || raw.includes('PERMISSION_DENIED') || raw.includes('403')) {
@@ -87,8 +175,17 @@ function extractErrorDetails(err: unknown): { status: number; message: string } 
   }
   return {
     status: 500,
-    message: raw || 'Failed to reach Gemini Study Tutor.',
+    message: parsedMessage || 'Failed to reach Gemini Study Tutor.',
   };
+}
+
+function parseGeminiJson<T>(rawText: string): T {
+  const trimmed = rawText.trim();
+  const unwrapped = trimmed
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '')
+    .trim();
+  return JSON.parse(unwrapped || '{}') as T;
 }
 
 async function startServer() {
@@ -96,7 +193,9 @@ async function startServer() {
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ status: 'ok', service: 'talga-tutor-api' });
+    const apiKey = process.env.GEMINI_API_KEY;
+    const geminiConfigured = Boolean(apiKey && apiKey !== 'MY_GEMINI_API_KEY');
+    res.json({ status: 'ok', service: 'talga-tutor-api', geminiConfigured });
   });
 
   app.post('/api/tutor/chat', async (req: Request, res: Response) => {
@@ -131,8 +230,7 @@ async function startServer() {
         .join('\n\n');
 
       const ai = getGeminiClient();
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const { response, modelUsed } = await generateWithResilience(ai, {
         contents: conversationPrompt,
         config: {
           systemInstruction: buildTutorSystemInstruction(subject, language, topicTitle),
@@ -160,18 +258,21 @@ async function startServer() {
         },
       });
 
-      const rawText = (response.text ?? '').trim();
-      const parsed = JSON.parse(rawText || '{}') as {
+      const parsed = parseGeminiJson<{
         answer?: string;
         keyTakeaways?: string[];
         followUpPrompts?: string[];
-      };
+      }>(response.text ?? '');
+
+      if (!parsed.answer || !parsed.answer.trim()) {
+        throw new Error('Gemini returned an empty response. Please try again.');
+      }
 
       res.json({
-        model: 'gemini-4-hydrogen',
+        model: modelUsed,
         subject,
         language,
-        answer: parsed.answer ?? '',
+        answer: parsed.answer.trim(),
         keyTakeaways: Array.isArray(parsed.keyTakeaways) ? parsed.keyTakeaways.slice(0, 4) : [],
         followUpPrompts: Array.isArray(parsed.followUpPrompts) ? parsed.followUpPrompts.slice(0, 3) : [],
       });
@@ -201,8 +302,7 @@ async function startServer() {
       const topicClause = topicTitle ? ` specifically about "${topicTitle}"` : '';
 
       const ai = getGeminiClient();
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+      const { response, modelUsed } = await generateWithResilience(ai, {
         contents: `Generate 1 challenging, accurate high-school practice multiple-choice question for ${subject}${topicClause} in ${langPrompt}. Provide exactly 4 distinct options, the 0-based correctIndex (0-3), and a concise explanation.`,
         config: {
           systemInstruction:
@@ -224,21 +324,26 @@ async function startServer() {
         },
       });
 
-      const parsed = JSON.parse((response.text ?? '{}').trim()) as {
+      const parsed = parseGeminiJson<{
         question?: string;
         options?: string[];
         correctIndex?: number;
         explanation?: string;
-      };
+      }>(response.text ?? '');
 
-      const options = Array.isArray(parsed.options) ? parsed.options.slice(0, 4) : [];
+      const options = Array.isArray(parsed.options)
+        ? parsed.options.filter((opt): opt is string => typeof opt === 'string' && opt.trim().length > 0).slice(0, 4)
+        : [];
+      if (!parsed.question || options.length < 2) {
+        throw new Error('Gemini generated an incomplete question. Please try again.');
+      }
       const correctIndex =
         typeof parsed.correctIndex === 'number' && parsed.correctIndex >= 0 && parsed.correctIndex < options.length
           ? parsed.correctIndex
           : 0;
 
       res.json({
-        model: 'gemini-4-hydrogen',
+        model: modelUsed,
         subject,
         language,
         question: parsed.question ?? '',

@@ -29,21 +29,21 @@ export class ErrorBoundary extends React.Component<
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#0B1120] text-slate-100 flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-[#131C31] border border-slate-700/60 rounded-xl p-8 space-y-5">
-            <div className="flex items-center gap-3 text-amber-400">
+        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-[var(--bg-surface)] border border-[var(--border-strong)] rounded-xl p-8 space-y-5">
+            <div className="flex items-center gap-3 text-amber-500">
               <AlertTriangle className="w-6 h-6 shrink-0" aria-hidden="true" />
-              <h1 className="font-display text-xl font-semibold text-slate-100">
+              <h1 className="font-display text-xl font-semibold text-[var(--text-primary)]">
                 Something went wrong
               </h1>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed break-words">
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed break-words">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Reload Talga

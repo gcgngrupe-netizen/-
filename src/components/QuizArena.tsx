@@ -263,10 +263,10 @@ export function QuizArena({
                 key={btn.id}
                 type="button"
                 onClick={() => resetSession(mode, btn.id, null)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'bg-[var(--bg-elevated)] border border-[var(--accent)] text-[var(--accent-text)] font-semibold'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--bg-elevated)] border-[var(--accent)] text-[var(--accent-text)] font-semibold'
+                    : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {btn.label}
@@ -330,8 +330,12 @@ export function QuizArena({
 
             <div className="flex items-center gap-2 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] px-3.5 py-2">
               <Clock className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
-              <span className="font-mono text-sm font-semibold text-[var(--text-primary)] tabular-nums">
-                {formatSeconds(secondsLeft)}
+              <span
+                className={`font-mono text-sm font-semibold tabular-nums ${
+                  secondsLeft === 0 ? 'text-amber-500' : 'text-[var(--text-primary)]'
+                }`}
+              >
+                {secondsLeft === 0 ? t.naecTimeExpired : formatSeconds(secondsLeft)}
               </span>
               <button
                 type="button"
@@ -378,8 +382,12 @@ export function QuizArena({
         </div>
       )}
 
-      {/* Active Question Card or Results */}
-      {!finished && currentActive ? (
+      {/* Active Question Card, Empty State, or Results */}
+      {total === 0 ? (
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-6 sm:p-8 text-sm text-[var(--text-secondary)]">
+          {t.quizEmptyState}
+        </div>
+      ) : !finished && currentActive ? (
         <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
             <div className="flex items-center gap-2">
@@ -439,7 +447,7 @@ export function QuizArena({
                     'bg-rose-500/15 border-rose-500/60 text-[var(--text-primary)]';
                 } else {
                   optionStyle =
-                    'bg-[var(--bg-input)]/60 border-[var(--border-subtle)] text-[var(--text-muted)]';
+                    'bg-[var(--bg-input)] opacity-60 border-[var(--border-subtle)] text-[var(--text-muted)]';
                 }
               } else if (isSelected) {
                 optionStyle =

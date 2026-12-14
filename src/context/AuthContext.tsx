@@ -70,6 +70,32 @@ function readLocalQuizzes(): QuizAttempt[] {
   }
 }
 
+function formatFriendlyError(err: unknown, fallback: string, lang: Language): string {
+  const raw = err instanceof Error ? err.message : typeof err === 'string' ? err : fallback;
+  if (raw.includes('auth/popup-closed-by-user')) {
+    return '';
+  }
+  if (raw.includes('auth/popup-blocked')) {
+    return lang === 'ka'
+      ? 'ბრაუზერმა შესვლის ფანჯარა დაბლოკა. გთხოვ დაუშვა popup ფანჯრები.'
+      : 'Your browser blocked the sign-in popup. Please allow popups for this site and try again.';
+  }
+  if (raw.includes('auth/unauthorized-domain')) {
+    return lang === 'ka'
+      ? 'ეს დომენი Firebase Authentication-ში ავტორიზებული არ არის.'
+      : 'This preview domain is not authorized in Firebase Authentication.';
+  }
+  if (raw.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw) as { error?: string };
+      if (parsed.error) return parsed.error;
+    } catch {
+      // fall through
+    }
+  }
+  return raw || fallback;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -104,8 +130,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const history = await fetchQuizHistoryFromCloud(firebaseUser.uid);
         setCloudQuizzes(history);
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Unable to load cloud student profile.';
-        setSyncError(msg);
+        const msg = formatFriendlyError(err, 'Unable to load cloud student profile.', language);
+        if (msg) setSyncError(msg);
       } finally {
         setAuthReady(true);
       }
@@ -138,12 +164,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signInWithGoogle();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google sign-in was cancelled or failed.';
-      setSyncError(msg);
+      const msg = formatFriendlyError(err, 'Google sign-in failed.', language);
+      if (msg) setSyncError(msg);
     } finally {
       setAuthLoading(false);
     }
-  }, []);
+  }, [language]);
 
   const logout = useCallback(async () => {
     setAuthLoading(true);
@@ -151,11 +177,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signOutStudent();
     } catch (err) {
-      setSyncError(err instanceof Error ? err.message : 'Sign-out failed.');
+      const msg = formatFriendlyError(err, 'Sign-out failed.', language);
+      if (msg) setSyncError(msg);
     } finally {
       setAuthLoading(false);
     }
-  }, []);
+  }, [language]);
 
   const markTopicCompleted = useCallback(
     async (topicId: string) => {
@@ -170,7 +197,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           );
           setProfile((prev) => (prev ? { ...prev, completedTopicIds: updated } : prev));
         } catch (err) {
-          setSyncError(err instanceof Error ? err.message : 'Could not save completed topic.');
+          const msg = formatFriendlyError(err, 'Could not save completed topic.', language);
+          if (msg) setSyncError(msg);
         }
         return;
       }
@@ -186,7 +214,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
     },
-    [user, profile]
+    [user, profile, language]
   );
 
   const recordQuizAttempt = useCallback(
@@ -206,7 +234,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           });
           setCloudQuizzes((prev) => [saved, ...prev].slice(0, 25));
         } catch (err) {
-          setSyncError(err instanceof Error ? err.message : 'Could not save quiz score to cloud.');
+          const msg = formatFriendlyError(err, 'Could not save quiz score to cloud.', language);
+          if (msg) setSyncError(msg);
         }
         return;
       }

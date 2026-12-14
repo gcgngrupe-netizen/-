@@ -177,7 +177,7 @@ export function GrammarExplorer({
                       } else if (selected) {
                         cls = 'bg-rose-500/15 border-rose-500/60 text-[var(--text-primary)]';
                       } else {
-                        cls = 'bg-[var(--bg-input)]/60 border-[var(--border-subtle)] text-[var(--text-muted)]';
+                        cls = 'bg-[var(--bg-input)] opacity-60 border-[var(--border-subtle)] text-[var(--text-muted)]';
                       }
                     } else if (selected) {
                       cls = 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--text-primary)]';

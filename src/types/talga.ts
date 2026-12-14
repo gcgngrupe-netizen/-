@@ -2,7 +2,7 @@ export type Language = 'en' | 'ka';
 
 export type SubjectId = 'history' | 'math' | 'literature';
 
-export type ActiveView = 'home' | 'study' | 'quizzes' | 'api' | 'progress';
+export type ActiveView = 'home' | 'study' | 'quizzes' | 'api' | 'progress' | 'settings';
 
 export interface LocalizedText {
   en: string;

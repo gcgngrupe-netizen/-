@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { AlertCircle, Globe, LogIn, LogOut, SlidersHorizontal } from 'lucide-react';
+import { AlertCircle, Globe, LogIn, LogOut } from 'lucide-react';
 import { ApiTutorView } from './components/ApiTutorView';
-import { DesignSettingsModal } from './components/DesignSettingsModal';
 import { HomeHub } from './components/HomeHub';
 import { ProgressView } from './components/ProgressView';
 import { QuizArena, type QuizMode, type QuizScope } from './components/QuizArena';
+import { SettingsView } from './components/SettingsView';
 import { StudyWorkspace } from './components/StudyWorkspace';
 import { useAuth } from './context/AuthContext';
 import { STUDY_TOPICS } from './data/curriculum';
@@ -38,7 +38,6 @@ export default function App() {
   const [quizTopicId, setQuizTopicId] = useState<string | null>(null);
   const [tutorSubject, setTutorSubject] = useState<'general' | SubjectId>('general');
   const [tutorTopicTitle, setTutorTopicTitle] = useState<string | undefined>(undefined);
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const openStudy = (subjectId: SubjectId, explicitTopicId?: string) => {
     setSelectedSubject(subjectId);
@@ -74,6 +73,7 @@ export default function App() {
     { id: 'quizzes', label: t.navQuizzes },
     { id: 'api', label: t.navApi },
     { id: 'progress', label: t.navProgress },
+    { id: 'settings', label: t.navSettings },
   ];
 
   return (
@@ -166,19 +166,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3 ml-auto">
-            {/* Design Settings Trigger */}
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-xs font-medium text-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0"
-            >
-              <SlidersHorizontal
-                className="w-3.5 h-3.5 text-[var(--accent-text)]"
-                aria-hidden="true"
-              />
-              {t.settingsButton}
-            </button>
-
             {/* Bilingual EN / ქარ Switcher */}
             <div className="flex items-center gap-2">
               <Globe
@@ -299,13 +286,19 @@ export default function App() {
             onOpenTopic={(sid, tid) => openStudy(sid, tid)}
           />
         )}
-      </main>
 
-      <DesignSettingsModal
-        open={settingsOpen}
-        language={language}
-        onClose={() => setSettingsOpen(false)}
-      />
+        {activeView === 'settings' && (
+          <SettingsView
+            language={language}
+            isSignedIn={Boolean(user)}
+            profile={profile}
+            authLoading={authLoading}
+            onChangeLanguage={setLanguage}
+            onLogin={() => void login()}
+            onLogout={() => void logout()}
+          />
+        )}
+      </main>
 
       {/* Quiet Editorial Footer */}
       <footer className="border-t border-[var(--border-subtle)] py-6 mt-12">

@@ -109,7 +109,8 @@ export function MathVisualizer({
     return { y0, slope, xLeft, yLeft, xRight, yRight };
   }, [x0, kCoeff]);
 
-  const activeStep = workedSteps[activeStepIndex] ?? workedSteps[0];
+  const safeStepIndex = Math.min(activeStepIndex, Math.max(0, workedSteps.length - 1));
+  const activeStep = workedSteps[safeStepIndex];
   const xGridValues = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
   const yGridValues = [-4, -3, -2, -1, 1, 2, 3, 4];
 

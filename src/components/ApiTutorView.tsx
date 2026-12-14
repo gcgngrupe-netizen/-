@@ -97,19 +97,25 @@ export function ApiTutorView({
   const [generatedQuestion, setGeneratedQuestion] = useState<GeneratedQuestionState | null>(null);
   const [selectedGenOption, setSelectedGenOption] = useState<number | null>(null);
 
-  const sendPrompt = async (promptText: string) => {
+  const sendPrompt = async (promptText: string, isRetry = false) => {
     const trimmed = promptText.trim();
     if (!trimmed || loading) return;
 
-    const userMessage: TutorMessage = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      text: trimmed,
-    };
+    const nextMessages: TutorMessage[] = isRetry
+      ? messages
+      : [
+          ...messages,
+          {
+            id: `user-${Date.now()}`,
+            role: 'user',
+            text: trimmed,
+          },
+        ];
 
-    const nextMessages = [...messages, userMessage];
-    setMessages(nextMessages);
-    setInput('');
+    if (!isRetry) {
+      setMessages(nextMessages);
+      setInput('');
+    }
     setLoading(true);
     setError(null);
 
@@ -126,13 +132,19 @@ export function ApiTutorView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
       });
-      const data = (await res.json()) as {
+      const rawBody = await res.text();
+      let data: {
         error?: string;
         answer?: string;
         keyTakeaways?: string[];
         followUpPrompts?: string[];
         model?: string;
-      };
+      } = {};
+      try {
+        data = rawBody ? (JSON.parse(rawBody) as typeof data) : {};
+      } catch {
+        data = {};
+      }
 
       setLastPayload({ request: requestBody, response: data });
 
@@ -169,14 +181,23 @@ export function ApiTutorView({
         body: JSON.stringify({
           subject: genSubject,
           language,
-          topicTitle: topicContext || undefined,
+          topicTitle: subject === genSubject && topicContext ? topicContext : undefined,
         }),
       });
-      const data = (await res.json()) as GeneratedQuestionState & { error?: string };
+      const rawBody = await res.text();
+      let data: Partial<GeneratedQuestionState> & { error?: string } = {};
+      try {
+        data = rawBody ? (JSON.parse(rawBody) as typeof data) : {};
+      } catch {
+        data = {};
+      }
       if (!res.ok) {
         throw new Error(data.error || `Request failed with status ${res.status}`);
       }
-      setGeneratedQuestion(data);
+      if (!data.question || !Array.isArray(data.options) || data.options.length < 2) {
+        throw new Error('Received an incomplete question from the AI Tutor.');
+      }
+      setGeneratedQuestion(data as GeneratedQuestionState);
     } catch (err) {
       setGenError(err instanceof Error ? err.message : 'Question generation failed.');
     } finally {
@@ -356,9 +377,24 @@ export function ApiTutorView({
           </div>
 
           {error && (
-            <div className="rounded-lg bg-rose-500/10 border border-rose-500/40 px-4 py-3 flex items-start gap-2.5 text-sm text-rose-500">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{error}</span>
+            <div className="rounded-lg bg-rose-500/10 border border-rose-500/40 px-4 py-3 flex items-center justify-between gap-3 text-sm text-rose-500">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+              {messages.some((m) => m.role === 'user') && (
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
+                    if (lastUserMsg) void sendPrompt(lastUserMsg.text, true);
+                  }}
+                  className="px-3 py-1 rounded-md border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-xs font-semibold text-rose-500 transition-colors whitespace-nowrap shrink-0"
+                >
+                  {t.apiRetry}
+                </button>
+              )}
             </div>
           )}
 

@@ -15,11 +15,11 @@ import {
   getDocs,
   getFirestore,
   limit,
-  orderBy,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   type Timestamp,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
@@ -238,33 +238,36 @@ export async function fetchQuizHistoryFromCloud(uid: string): Promise<QuizAttemp
   try {
     const q = query(
       collection(db, 'users', uid, 'quizAttempts'),
-      orderBy('createdAt', 'desc'),
-      limit(25)
+      where('uid', '==', uid),
+      limit(100)
     );
     const snap = await getDocs(q);
-    return snap.docs.map((d) => {
-      const data = d.data() as {
-        uid?: string;
-        subjectId?: SubjectId;
-        topicId?: string;
-        score?: number;
-        totalQuestions?: number;
-        accuracyPct?: number;
-        language?: Language;
-        createdAt?: Timestamp | null;
-      };
-      return {
-        id: d.id,
-        uid: data.uid ?? uid,
-        subjectId: data.subjectId ?? 'history',
-        topicId: data.topicId ?? 'mixed',
-        score: typeof data.score === 'number' ? data.score : 0,
-        totalQuestions: typeof data.totalQuestions === 'number' ? data.totalQuestions : 1,
-        accuracyPct: typeof data.accuracyPct === 'number' ? data.accuracyPct : 0,
-        language: data.language === 'ka' ? 'ka' : 'en',
-        createdAtMs: data.createdAt ? data.createdAt.toMillis() : Date.now(),
-      };
-    });
+    return snap.docs
+      .map((d): QuizAttempt => {
+        const data = d.data() as {
+          uid?: string;
+          subjectId?: SubjectId;
+          topicId?: string;
+          score?: number;
+          totalQuestions?: number;
+          accuracyPct?: number;
+          language?: Language;
+          createdAt?: Timestamp | null;
+        };
+        return {
+          id: d.id,
+          uid: data.uid ?? uid,
+          subjectId: data.subjectId ?? 'history',
+          topicId: data.topicId ?? 'mixed',
+          score: typeof data.score === 'number' ? data.score : 0,
+          totalQuestions: typeof data.totalQuestions === 'number' ? data.totalQuestions : 1,
+          accuracyPct: typeof data.accuracyPct === 'number' ? data.accuracyPct : 0,
+          language: data.language === 'ka' ? 'ka' : 'en',
+          createdAtMs: data.createdAt ? data.createdAt.toMillis() : Date.now(),
+        };
+      })
+      .sort((a, b) => b.createdAtMs - a.createdAtMs)
+      .slice(0, 25);
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, attemptsPath);
   }
